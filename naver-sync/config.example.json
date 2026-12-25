@@ -1,0 +1,7 @@
+{
+  "blog_id": "YOUR_NAVER_BLOG_ID",
+  "mode": "draft",
+  "max_posts_per_run": 1,
+  "chrome_profile_dir": "./chrome-profile",
+  "headless": false
+}

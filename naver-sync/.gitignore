@@ -1,0 +1,14 @@
+# 로컬 전용 (절대 커밋하지 마세요 — 계정/로그인/실행 기록)
+config.json
+state.json
+
+# Playwright Chrome 프로필 (네이버 로그인 쿠키가 들어 있음)
+chrome-profile/
+
+# 실행 로그 / 실패 스크린샷 / DOM 스냅샷
+logs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
