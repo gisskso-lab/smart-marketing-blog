@@ -204,15 +204,22 @@ a {
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  overflow-x: visible;
   padding: 2px 28px;
   max-width: var(--wrap);
   margin: 0 auto;
 }
-.tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) {
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+}
 
 .tab {
   flex: 0 0 auto;
