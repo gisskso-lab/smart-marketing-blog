@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gisskso-lab.github.io/smart-marketing-blog/sitemap.xml

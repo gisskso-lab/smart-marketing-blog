@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="스마트 마케팅랩">
+  <rect width="64" height="64" rx="16" fill="#D9480F"/>
+  <rect x="14" y="35" width="8" height="15" rx="2" fill="#FFFFFF"/>
+  <rect x="27" y="27" width="8" height="23" rx="2" fill="#FFFFFF"/>
+  <rect x="40" y="19" width="8" height="31" rx="2" fill="#FFFFFF"/>
+  <circle cx="48.5" cy="13.5" r="3.5" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>소순근의 스마트 마케팅랩 작업일기</title>
+    <link>https://gisskso-lab.github.io/smart-marketing-blog/</link>
+    <atom:link href="https://gisskso-lab.github.io/smart-marketing-blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>소상공인·도소매 사장님의 재고관리, 검색 노출, 업무 자동화를 직접 만들어 보고 겪은 것을 그대로 적는 작업 일기. 스마트 스위트(랩3형제) — 스마트 오토랩·스마트 마케팅랩·스마트 비즈랩.</description>
+    <language>ko</language>
+    <copyright>© 2026 소순근</copyright>
+    <lastBuildDate>Fri, 25 Dec 2026 21:00:00 +0900</lastBuildDate>
+    <generator>hand-written static HTML</generator>
+
+    <item>
+      <title>[공지] 이 블로그의 원칙 — 협찬·대가성 표시와 솔직한 기록 약속</title>
+      <link>https://gisskso-lab.github.io/smart-marketing-blog/posts/00-policy.html</link>
+      <guid isPermaLink="true">https://gisskso-lab.github.io/smart-marketing-blog/posts/00-policy.html</guid>
+      <pubDate>Fri, 25 Dec 2026 21:00:00 +0900</pubDate>
+      <category>06. 공지·질문</category>
+      <description>협찬·대가성 글은 제목이나 첫 줄에 분명하게 표시합니다. 조건을 걸고 후기를 받지 않고, 직접 겪은 것만 적습니다. 이 블로그가 지키는 원칙 일곱 가지.</description>
+    </item>
+
+    <item>
+      <title>재고관리 엑셀 템플릿을 처음 내놓기까지 — 도소매 사장님 도구 만드는 작업일기</title>
+      <link>https://gisskso-lab.github.io/smart-marketing-blog/posts/01-smart-autolab-diary.html</link>
+      <guid isPermaLink="true">https://gisskso-lab.github.io/smart-marketing-blog/posts/01-smart-autolab-diary.html</guid>
+      <pubDate>Fri, 25 Dec 2026 20:00:00 +0900</pubDate>
+      <category>03. 스마트 오토랩</category>
+      <description>12월 24일 밤, 크몽 상품 페이지에 '판매 중' 표시가 떴습니다. 스탠다드 19,000원짜리 재고관리 엑셀 템플릿입니다. 만들면서 가장 오래 걸린 건 시트가 아니라 계산이 맞는지 확인하는 일이었고, 지금은 주문 0건·리뷰 0건입니다.</description>
+    </item>
+
+    <item>
+      <title>중소 도소매 ERP를 다시 만들고 있는 이유 — 배포 전 검증 작업일기</title>
+      <link>https://gisskso-lab.github.io/smart-marketing-blog/posts/02-smart-bizlab-diary.html</link>
+      <guid isPermaLink="true">https://gisskso-lab.github.io/smart-marketing-blog/posts/02-smart-bizlab-diary.html</guid>
+      <pubDate>Fri, 25 Dec 2026 19:00:00 +0900</pubDate>
+      <category>04. 스마트 비즈랩</category>
+      <description>12월 24일 밤, 시험용 계정으로 ERP에 로그인해 직원 계정 권한을 눌러 봤습니다. 5~10인 도소매 ERP를 '다시' 만들고 있는 이유와 배포 전 검증 단계의 지금을 정직하게 적었습니다.</description>
+    </item>
+  </channel>
+</rss>
