@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>구글시트 재고관리 대시보드, 입출고만 적으면 되게 만드는 순서 | 소순근의 스마트 마케팅랩 작업일기</title>
+  <meta name="description" content="품목마스터 → 입출고 로그 → 자동 집계 → 대시보드 네 칸. 구글시트 재고관리 대시보드를 SUMIFS·QUERY·IFERROR로 깨지지 않게 만드는 순서와 구글시트·엑셀 장단점 비교, 공유 권한 주의점을 정리했습니다.">
+  <meta name="author" content="소순근">
+  <link rel="canonical" href="https://gisskso-lab.github.io/smart-marketing-blog/posts/04-googlesheet-dashboard-guide.html">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="소순근의 스마트 마케팅랩 작업일기 RSS" href="../rss.xml">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="소순근의 스마트 마케팅랩 작업일기">
+  <meta property="og:title" content="구글시트 재고관리 대시보드, 입출고만 적으면 되게 만드는 순서">
+  <meta property="og:description" content="품목마스터 → 입출고 로그 → 자동 집계 → 대시보드 네 칸. SUMIFS·QUERY·IFERROR로 깨지지 않게 만드는 순서.">
+  <meta property="og:url" content="https://gisskso-lab.github.io/smart-marketing-blog/posts/04-googlesheet-dashboard-guide.html">
+  <meta property="og:image" content="https://gisskso-lab.github.io/smart-marketing-blog/images/kg-03-dashboard-main.png">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="page-post">
+  <a class="skip" href="#prose">본문으로 건너뛰기</a>
+
+  <header class="post-header">
+    <div class="wrap">
+      <a class="back-link" href="../index.html">← 작업일기 목록</a>
+      <a class="brand-mini" href="../index.html"><span class="dot"></span><span class="text">소순근의 스마트 마케팅랩 작업일기</span></a>
+    </div>
+  </header>
+
+  <main class="post-shell">
+    <div class="wrap">
+      <article class="post theme-marketing">
+        <header class="post-head">
+          <p class="post-kicker">
+            <span class="chip chip-orange">05. 마케팅·업무 팁</span>
+          </p>
+          <h1 class="post-title">구글시트 재고관리 대시보드, 입출고만 적으면 되게 만드는 순서</h1>
+          <p class="post-meta">
+            <time datetime="2026-12-25">2026년 12월 25일</time>
+            <span class="sep">·</span>
+            <span>글 소순근</span>
+          </p>
+        </header>
+
+        <div class="prose" id="prose">
+          <p>
+            구글시트로 재고관리 대시보드를 만들다 보면 대부분 차트부터 손댑니다.
+            막대그래프를 먼저 그리고, 옆에 이 달 매출이 뜨게 하려고 수식을 붙이다가 거기서 막힙니다.
+            순서가 거꾸로였기 때문입니다. 대시보드는 맨 마지막에 얹는 결과 화면이고, 그 전에
+            <strong>입출고 로그 한 줄을 적으면 나머지가 알아서 굴러가게</strong> 만들어 둬야 합니다.
+          </p>
+
+          <p>
+            오늘은 품목마스터 → 입출고 로그 → 자동 집계 → 대시보드 네 칸 순서로,
+            발주·재고·매출이 어떤 수식을 통해 움직이는지 적어 보겠습니다. 제가 템플릿을 만들 때 쓰는 구조 그대로입니다.
+          </p>
+
+          <p class="disclosure">
+            <strong>밝혀 둡니다.</strong> 저는 구글시트 재고·매출 대시보드 템플릿(스마트 오토랩 3호)을 만든 사람입니다.
+            이 글은 그 구조를 그대로 설명한 정보 글이고, 글 맨 끝에 제 템플릿 링크가 하나 있습니다.
+          </p>
+
+          <h2>시트는 네 칸으로 나눈다</h2>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">칸</th>
+                  <th scope="col">시트 이름 예</th>
+                  <th scope="col">하는 일</th>
+                  <th scope="col">사람이 적나</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. 마스터</td>
+                  <td>품목마스터</td>
+                  <td>품목의 고정 정보(코드·이름·단가·안전재고)를 한 번만 적음</td>
+                  <td>품목이 늘 때만</td>
+                </tr>
+                <tr>
+                  <td>2. 로그</td>
+                  <td>일일입출고</td>
+                  <td>거래 한 건당 한 줄. 날짜·코드·구분·수량만 적음</td>
+                  <td>거래가 생길 때마다</td>
+                </tr>
+                <tr>
+                  <td>3. 자동 집계</td>
+                  <td>실시간재고 · 발주알림 · 주간매출요약</td>
+                  <td>로그를 품목별·기간별로 SUMIFS로 합침</td>
+                  <td>안 적음 (수식)</td>
+                </tr>
+                <tr>
+                  <td>4. 대시보드</td>
+                  <td>실시간KPI대시보드</td>
+                  <td>집계 숫자 네 개를 크게 보여 줌</td>
+                  <td>안 적음 (수식)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            사람이 적는 곳은 딱 두 군데입니다. 품목이 늘면 마스터에 한 줄, 거래가 생기면 로그에 한 줄.
+            나머지 둘은 읽기만 합니다. 이 원칙 하나만 지켜도 “대시보드가 안 돌아간다”는 상황은 거의 없어집니다.
+          </p>
+
+          <h2>1단계 — 품목마스터</h2>
+
+          <p>맨 먼저 만드는 시트입니다. 열은 여덟 개면 충분합니다.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">열</th>
+                  <th scope="col">이름</th>
+                  <th scope="col">적는 예</th>
+                  <th scope="col">주의</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>A</td>
+                  <td>품목코드</td>
+                  <td>A-001</td>
+                  <td>텍스트. 겹치면 안 됨</td>
+                </tr>
+                <tr>
+                  <td>B</td>
+                  <td>상품명</td>
+                  <td>생수 2L×6</td>
+                  <td>사람이 읽는 이름</td>
+                </tr>
+                <tr>
+                  <td>C</td>
+                  <td>규격·단위</td>
+                  <td>박스(6입)</td>
+                  <td>입고 단위와 판매 단위를 헷갈리지 않게</td>
+                </tr>
+                <tr>
+                  <td>D</td>
+                  <td>매입단가</td>
+                  <td class="num">4,800</td>
+                  <td>입고·조정에 쓰임</td>
+                </tr>
+                <tr>
+                  <td>E</td>
+                  <td>매출단가</td>
+                  <td class="num">7,000</td>
+                  <td>매출·반품입고에 쓰임</td>
+                </tr>
+                <tr>
+                  <td>F</td>
+                  <td>초기재고</td>
+                  <td class="num">20</td>
+                  <td>파일을 시작할 때의 수량</td>
+                </tr>
+                <tr>
+                  <td>G</td>
+                  <td>안전재고</td>
+                  <td class="num">10</td>
+                  <td>발주 알림의 기준</td>
+                </tr>
+                <tr>
+                  <td>H</td>
+                  <td>매입처</td>
+                  <td>○○물류</td>
+                  <td>발주를 거래처별로 묶어 볼 때</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>품목코드가 겹치는지 보려면 I열에 이 수식을 넣어 두면 됩니다.</p>
+          <blockquote>
+            <p>=IF(COUNTIF($A$3:$A$500,$A3)&gt;1,"중복","")</p>
+          </blockquote>
+          <p>
+            이 시트의 값은 다른 시트에서 고치지 않습니다. 단가가 바뀌면 여기만 고치고, 나머지는 이 시트를 읽어 갑니다.
+          </p>
+
+          <h2>2단계 — 일일입출고 로그</h2>
+
+          <p>거래가 생길 때마다 한 줄씩 적는 시트입니다. 거래를 적는 곳은 여기 한 군데뿐입니다.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">열</th>
+                  <th scope="col">이름</th>
+                  <th scope="col">적는 내용</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>A</td>
+                  <td>거래일자</td>
+                  <td>날짜 서식으로. ‘12/5’ 같은 텍스트로 적지 않는다</td>
+                </tr>
+                <tr>
+                  <td>B</td>
+                  <td>품목코드</td>
+                  <td>드롭다운으로 고름</td>
+                </tr>
+                <tr>
+                  <td>C</td>
+                  <td>구분</td>
+                  <td>입고 / 매출 / 반품입고 / 조정</td>
+                </tr>
+                <tr>
+                  <td>D</td>
+                  <td>수량</td>
+                  <td>숫자</td>
+                </tr>
+                <tr>
+                  <td>E</td>
+                  <td>단가 (할인 시)</td>
+                  <td>비우면 마스터의 단가를 씀</td>
+                </tr>
+                <tr>
+                  <td>F</td>
+                  <td>적용단가</td>
+                  <td>수식</td>
+                </tr>
+                <tr>
+                  <td>G</td>
+                  <td>금액</td>
+                  <td>수식</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <strong>한 줄은 거래 한 건입니다.</strong> 거래처 하나에서 품목 다섯 개가 나갔으면 다섯 줄입니다.
+            한 칸에 ‘생수 3, 휴지 2’처럼 묶어 적으면 SUMIFS가 품목별로 셀 수 없게 됩니다.
+          </p>
+
+          <p>
+            구분(C열)은 데이터 ▸ 드롭다운으로 네 가지만 고르게 해 둡니다.
+            손으로 ‘반품’이나 ‘반품 입고’를 치면 구분이 두 가지로 갈라져 합계가 반씩 나뉩니다.
+          </p>
+
+          <p>
+            적용단가(F열)는 할인 판매가 있을 때만 E열에 값을 적고, 비어 있으면 마스터의 단가를 가져오게 합니다.
+            입고·조정은 매입단가, 매출·반품입고는 매출단가를 봅니다.
+          </p>
+          <blockquote>
+            <p>=IF($E3&lt;&gt;"", $E3, IFERROR(IF(OR($C3="입고",$C3="조정"), INDEX(품목마스터!$D$3:$D$500, MATCH($B3, 품목마스터!$A$3:$A$500, 0)), INDEX(품목마스터!$E$3:$E$500, MATCH($B3, 품목마스터!$A$3:$A$500, 0))), 0))</p>
+          </blockquote>
+
+          <p>금액(G열)은 수량 곱하기 적용단가입니다. 수량이 비어 있으면 빈칸으로 둡니다.</p>
+          <blockquote>
+            <p>=IF($D3="","",$D3*$F3)</p>
+          </blockquote>
+
+          <p>
+            로그에 상품명을 따로 적지 않아도, 옆 열에 이렇게 보이게 할 수 있습니다.
+            적는 사람이 코드를 잘못 골랐을 때 바로 눈에 띕니다.
+          </p>
+          <blockquote>
+            <p>=IFERROR(INDEX(품목마스터!$B$3:$B$500, MATCH($B3, 품목마스터!$A$3:$A$500, 0)), "코드 확인")</p>
+          </blockquote>
+
+          <h2>3단계 — 자동 집계 (SUMIFS로 읽기만)</h2>
+
+          <p>
+            실시간재고 시트는 품목마스터의 품목을 그대로 늘어놓고 계산만 합니다.
+            열은 A 품목코드, B 상품명, C 초기재고, D 현재재고, E 안전재고, F 재고금액, G 재고상태로 잡아 보겠습니다.
+            현재재고는 초기재고에 입고와 반품입고를 더하고, 매출을 빼고, 조정을 더한 값입니다.
+          </p>
+          <blockquote>
+            <p>
+              =$C3<br>
+              + SUMIFS(일일입출고!$D$3:$D$1000, 일일입출고!$B$3:$B$1000, $A3, 일일입출고!$C$3:$C$1000, "입고")<br>
+              + SUMIFS(일일입출고!$D$3:$D$1000, 일일입출고!$B$3:$B$1000, $A3, 일일입출고!$C$3:$C$1000, "반품입고")<br>
+              - SUMIFS(일일입출고!$D$3:$D$1000, 일일입출고!$B$3:$B$1000, $A3, 일일입출고!$C$3:$C$1000, "매출")<br>
+              + SUMIFS(일일입출고!$D$3:$D$1000, 일일입출고!$B$3:$B$1000, $A3, 일일입출고!$C$3:$C$1000, "조정")
+            </p>
+          </blockquote>
+
+          <p>재고 상태와 부족 수량은 이런 식으로 뽑습니다. 발주 단위는 마스터에 적어 둔 최소 발주 수량(예: 10)입니다.</p>
+          <blockquote>
+            <p>=IF($D3&lt;=0,"품절",IF($D3&lt;$E3,"부족",IF($D3&lt;=$E3*1.2,"주의","정상")))</p>
+          </blockquote>
+          <blockquote>
+            <p>=IF($D3&lt;$E3, CEILING($E3*2-$D3, 10), 0)</p>
+          </blockquote>
+          <p>
+            부족할 때 ‘안전재고의 두 배에서 현재고를 뺀 만큼’을 최소 발주 단위로 올려 권장 발주 수량을 잡는 방식입니다.
+            공식의 근거는 다음 글에서 안전재고·발주점 편으로 따로 다루겠습니다.
+          </p>
+
+          <p>
+            기간별 매출은 기준일을 셀에 두고 SUMIFS로 자릅니다.
+            TODAY()를 수식 안에 직접 쓰지 말고, 기준 셀만 바꾸면 한 달이 통째로 움직이게 합니다.
+            예컨대 주간매출요약 시트의 B1에 기준연도(2026), B2에 기준월(12)을 넣고,
+          </p>
+          <blockquote>
+            <p>B3: =DATE($B$1,$B$2,1)&nbsp;&nbsp;← 이 달 1일<br>B4: =EOMONTH($B$3,0)&nbsp;&nbsp;← 이 달 말일</p>
+          </blockquote>
+          <p>그러면 이 달 매출은 이 한 줄로 나옵니다.</p>
+          <blockquote>
+            <p>=SUMIFS(일일입출고!$G$3:$G$1000, 일일입출고!$A$3:$A$1000, "&gt;="&amp;$B$3, 일일입출고!$A$3:$A$1000, "&lt;="&amp;$B$4, 일일입출고!$C$3:$C$1000, "매출")</p>
+          </blockquote>
+          <p>
+            여기에 ‘반품입고’ 금액을 빼는 SUMIFS를 한 번 더 붙이면 순매출이 됩니다.
+            이 항을 빼먹으면 매출이 반품만큼 부풀어 보입니다.
+          </p>
+
+          <p>품목별 매출 순위처럼 묶어서 볼 때는 QUERY가 편합니다.</p>
+          <blockquote>
+            <p>=IFERROR(QUERY(일일입출고!$A$3:$G$1000, "select B, sum(G) where C = '매출' group by B order by sum(G) desc label sum(G) '매출액'", 0), "—")</p>
+          </blockquote>
+          <p>
+            다만 QUERY는 문자열 안에 날짜 조건을 넣을 때 date '2026-12-01' 같은 형식을 써야 하고, 따옴표 하나가 틀리면 바로 오류가 납니다.
+            그래서 기간 합계는 SUMIFS, 순위와 묶음은 QUERY로 나눠 쓰면 깨질 자리가 줄어듭니다.
+            모든 수식은 IFERROR로 한 번 감싸 두세요. 빈 품목이나 오타 코드 때문에 #N/A가 하나 뜨면 대시보드가 통째로 오류로 보입니다.
+          </p>
+
+          <h2>4단계 — 대시보드 네 칸</h2>
+
+          <p>
+            대시보드에는 숫자를 네 개만 크게 놓습니다.
+            여기서 새 수식을 길게 쓰지 말고, 집계 시트의 셀을 그대로 가리키기만 하면 됩니다.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">칸</th>
+                  <th scope="col">보여 주는 값</th>
+                  <th scope="col">어디를 읽나</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. 이 달 매출</td>
+                  <td>매출 − 반품입고</td>
+                  <td>주간매출요약의 이 달 매출 셀</td>
+                </tr>
+                <tr>
+                  <td>2. 매출이익률</td>
+                  <td>매출이익 ÷ 매출액</td>
+                  <td>주간매출요약의 매출이익·매출액</td>
+                </tr>
+                <tr>
+                  <td>3. 재고금액</td>
+                  <td>현재재고 × 매입단가의 합</td>
+                  <td>실시간재고의 재고금액 열 합계</td>
+                </tr>
+                <tr>
+                  <td>4. 발주 필요</td>
+                  <td>부족·품절 품목 수, 예상 발주금액</td>
+                  <td>발주알림의 상태·금액 열</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>참조는 이렇게 한 줄이면 됩니다.</p>
+          <blockquote>
+            <p>=IFERROR(주간매출요약!$B$10, 0)</p>
+          </blockquote>
+
+          <p>
+            차트는 두 개면 충분합니다. 이 달 품목별 매출 상위 5(가로 막대), 최근 5주 매출 추이(꺾은선).
+            차트 범위는 로그가 아니라 집계 시트의 표에서 잡으세요. 로그를 직접 잡으면 빈 행이 섞여 그래프가 들쭉날쭉해집니다.
+          </p>
+
+          <p>
+            시트 이름은 띄어쓰기 없이 붙여 씁니다(일일입출고, 실시간재고).
+            이름에 공백이나 특수문자가 들어가면 수식마다 ‘시트 이름’!처럼 따옴표를 붙여야 하고,
+            나중에 시트 이름을 바꾸면 그 참조가 한꺼번에 #REF!로 바뀝니다.
+          </p>
+
+          <h2>구글시트 vs 엑셀 — 어느 쪽이 맞나</h2>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">항목</th>
+                  <th scope="col">구글시트</th>
+                  <th scope="col">엑셀</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>동시에 입력</td>
+                  <td>한 파일을 여러 명이 동시에 열어도 서로 덮어쓰지 않음. 누가 어느 칸을 고치는지 보임</td>
+                  <td>파일을 각자 열면 ‘최종·최종2’처럼 사본이 갈라짐. 동시 편집은 Microsoft 365 구독과 OneDrive에서 됨</td>
+                </tr>
+                <tr>
+                  <td>폰에서 보기</td>
+                  <td>링크만 열면 앱·브라우저에서 같은 숫자</td>
+                  <td>OneDrive·365를 거쳐야 편함. 안 되면 파일을 보내야 함</td>
+                </tr>
+                <tr>
+                  <td>차트·대시보드</td>
+                  <td>차트, 피벗 테이블, 조건부 서식 가능. QUERY로 표를 바로 뽑음</td>
+                  <td>차트·피벗·슬라이서가 더 세밀함</td>
+                </tr>
+                <tr>
+                  <td>매크로</td>
+                  <td>Apps Script(자바스크립트)로 다시 짜야 함. VBA 없음</td>
+                  <td>VBA·파워쿼리·파워피벗</td>
+                </tr>
+                <tr>
+                  <td>큰 데이터</td>
+                  <td>행이 많아지면 눈에 띄게 느려짐. 스프레드시트당 셀 1,000만 개 한도</td>
+                  <td>수십만 행도 로컬에서 빠름</td>
+                </tr>
+                <tr>
+                  <td>오프라인</td>
+                  <td>미리 설정해 둬야 하고 기능이 줄어듦</td>
+                  <td>인터넷 없이 잘 동작</td>
+                </tr>
+                <tr>
+                  <td>버전 기록</td>
+                  <td>파일 ▸ 버전 기록으로 자동 저장 이력</td>
+                  <td>365·OneDrive에서 버전 기록</td>
+                </tr>
+                <tr>
+                  <td>비용</td>
+                  <td>개인 Google 계정이면 기본 무료(드라이브 15GB 포함)</td>
+                  <td>엑셀 라이선스 또는 Microsoft 365 구독</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            정리하면 이렇습니다. 직원 두세 명이 번갈아 입력하고, 사장님은 폰에서 같은 숫자를 보고,
+            파일을 메신저로 주고받는 일이 없어야 한다면 구글시트가 편합니다.
+            인터넷이 안 되는 창고에서 노트북으로 쓰거나, 매크로 버튼 하나로 처리하거나, 입출고가 수만 건씩 쌓인다면 엑셀이 맞습니다.
+          </p>
+
+          <h2>공유 권한 — 여기서 사고가 난다</h2>
+          <ul>
+            <li>
+              <strong>‘링크가 있는 모든 사용자’를 쓰지 않습니다.</strong>
+              링크 주소를 아는 사람이면 누구나 열 수 있고, 검색에 걸릴 수도 있습니다.
+              거래처 단가·매입처·마진이 들어 있는 파일이라면 더 위험합니다.
+              공유 범위는 ‘제한됨’으로 두고 직원 Google 계정에만 ‘편집자’로 줍니다.
+            </li>
+            <li>
+              <strong>거래처에 보여 줄 때는 ‘뷰어’로만.</strong>
+              원본을 그대로 넘기지 말고, 파일 ▸ 사본 만들기로 사본을 만들어 ‘뷰어’ 권한으로 공유하면 원본이 바뀌지 않습니다.
+            </li>
+            <li>
+              <strong>수식 시트는 잠급니다.</strong>
+              데이터 ▸ 시트 및 범위 보호. 보호 설정에서 ‘편집자가 보호 설정을 변경하지 못하도록 제한’을 켜야 합니다.
+              노란 입력 칸만 열어 두고, 품목마스터와 집계 시트는 보호합니다.
+            </li>
+            <li>
+              <strong>지난 로그를 지우지 못하게.</strong>
+              일일입출고 시트는 지난 기간을 범위 보호로 잠가 둡니다. 로그 한 줄을 지우면 그때부터 매출이 사라집니다.
+            </li>
+            <li>
+              <strong>퇴사자·거래처 정리.</strong>
+              공유 ▸ 사람 및 그룹 관리에서 접근 권한을 주기적으로 봅니다. 담당자가 바뀌면 권한도 바꿉니다.
+            </li>
+            <li>
+              <strong>개인정보는 최소한만.</strong>
+              거래처 대표자 연락처·사업자번호 같은 것은 꼭 필요할 때만 적습니다.
+            </li>
+            <li>
+              <strong>되돌리기.</strong>
+              누가 잘못 고쳤다면 파일 ▸ 버전 기록에서 그 직전 시점으로 되돌립니다.
+              편집자도 이 기록을 볼 수 있으니, 권한은 꼭 필요한 사람에게만 주세요.
+            </li>
+          </ul>
+
+          <h2>수식이 깨지는 이유 다섯 가지</h2>
+          <ul>
+            <li><strong>시트 이름을 바꿨다</strong> — 참조가 한꺼번에 #REF!로 바뀝니다. 이름은 처음에 정하고 나중에 안 바꾸는 게 낫습니다.</li>
+            <li><strong>범위가 품목 마지막 행에서 끝난다</strong> — 새 품목이 집계에서 빠집니다. 3~500행처럼 넉넉한 고정 범위를 씁니다.</li>
+            <li><strong>TODAY()·NOW()를 조건에 쓴다</strong> — 자정을 넘기면 숫자가 저절로 바뀌고, 지난달 보고서를 다시 열면 틀리게 보입니다. 기준일은 셀 하나에 둡니다.</li>
+            <li><strong>숫자가 텍스트로 들어간다</strong> — 단위나 쉼표가 붙은 값을 붙여넣으면 SUM이 0으로 나옵니다. 앞자리 0이 사라진 코드도 마찬가지입니다.</li>
+            <li><strong>품목명으로 SUMIFS한다</strong> — 띄어쓰기 하나로 합계가 갈라집니다. 조건은 품목코드로 겁니다.</li>
+          </ul>
+
+          <h2>이런 분께는 안 맞아요</h2>
+          <ul>
+            <li>
+              <strong>품목이 20~30개 안쪽, 사장님 혼자 입력한다</strong>:
+              무료 구글시트 재고관리 양식으로 충분합니다. 이 글의 수식을 빈 시트에 하나씩 직접 넣어 보면 금방 내 것이 됩니다.
+            </li>
+            <li>
+              <strong>매크로 버튼 하나로 처리하고 싶다</strong>:
+              엑셀(VBA·파워쿼리)이 맞습니다. 구글시트에서는 Apps Script로 다시 짜야 합니다.
+            </li>
+            <li>
+              <strong>입출고가 수만 건, 바코드 스캐너·POS 연동이 필요하다</strong>:
+              전용 재고 프로그램이나 ERP가 맞습니다.
+            </li>
+            <li>
+              <strong>인터넷이 안 되는 창고에서 노트북으로 써야 한다</strong>:
+              엑셀이 맞습니다.
+            </li>
+            <li>
+              <strong>세무 신고용 장부가 필요하다</strong>:
+              이 구조는 내부 관리용입니다. 신고는 세무 장부와 따로 봐야 합니다.
+            </li>
+          </ul>
+
+          <h2>처음 만들 때 체크리스트</h2>
+          <ul>
+            <li>□ 품목마스터 여덟 열, 품목코드는 텍스트</li>
+            <li>□ 코드 중복 확인 수식 한 줄</li>
+            <li>□ 구분·품목코드 드롭다운</li>
+            <li>□ 로그는 한 줄에 한 거래</li>
+            <li>□ SUMIFS로 현재재고 계산</li>
+            <li>□ 기준연도·기준월·기준일 셀 하나 (TODAY() 안 씀)</li>
+            <li>□ 대시보드 네 칸은 집계 셀을 가리키기만</li>
+            <li>□ 공유 범위 ‘제한됨’, 시트 보호 켜기</li>
+          </ul>
+
+          <h2>자주 묻는 것</h2>
+
+          <h3>구글시트만으로 정말 무료인가요?</h3>
+          <p>
+            개인 Google 계정이면 구글시트 자체는 무료이고, 드라이브 15GB 안에 들어갑니다.
+            회사 Google Workspace 계정이면 관리자가 외부 공유를 막아 둔 경우가 있으니, 직원 계정에 공유가 안 되면 관리자에게 확인하세요.
+          </p>
+
+          <h3>엑셀 파일을 구글시트로 옮기면 수식이 깨지나요?</h3>
+          <p>
+            SUMIFS·INDEX/MATCH·IFERROR 같은 표준 수식은 대부분 그대로 옮겨집니다.
+            매크로(VBA), 일부 배열 수식, 피벗 테이블 서식은 다시 잡아야 합니다.
+            파일을 드라이브에 올린 뒤 Google 스프레드시트로 열어 사본을 만들면 원본 엑셀은 그대로 남습니다.
+          </p>
+
+          <h3>대시보드 차트가 비어 보일 때는?</h3>
+          <p>
+            차트 범위가 로그의 빈 행을 잡고 있거나, 집계 시트 값이 ‘—’ 같은 텍스트로 나온 경우가 대부분입니다.
+            범위를 집계 시트의 표로 바꾸고, IFERROR로 빈 값을 0으로 처리해 보세요.
+          </p>
+
+          <h2>마무리</h2>
+          <p>
+            순서만 바꿔도 대시보드는 생각보다 단순해집니다. 사람은 로그에 한 줄 적고, 나머지는 SUMIFS가 품목코드를 따라가며 계산합니다.
+            다음 글에서는 안전재고와 발주점을 계산하는 공식을 따로 다루겠습니다.
+          </p>
+
+          <p class="endlink">
+            제가 만든 템플릿 중 구글시트 재고관리 매출 대시보드 세트(3호)는 여기 있습니다 →
+            <a href="https://kmong.com/gig/960289" target="_blank" rel="noopener">https://kmong.com/gig/960289</a>
+          </p>
+          <p class="fineprint">※ 이 글의 시트 이름·수식·품목 예시는 설명용입니다. 스탠다드 29,000원부터, 가격·구성은 2026년 12월 25일 기준이며 상품 페이지 안내가 최종입니다.</p>
+        </div>
+
+        <nav class="post-nav" aria-label="다른 글">
+          <a href="03-inventory-breaking-points.html">
+            <span>이전 글</span>
+            <strong>재고관리 엑셀이 무너지는 세 지점 — 품목 30개, 마이너스 재고, 월말 마감</strong>
+          </a>
+        </nav>
+
+        <p class="back-row"><a class="back-link" href="../index.html">← 작업일기 목록으로</a></p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="footer-title">소순근의 스마트 마케팅랩 작업일기</p>
+      <p>스마트 스위트 (랩3형제) — 표 정리(스마트 오토랩) · 검색 진단(스마트 마케팅랩) · 가게 전체(스마트 비즈랩)</p>
+      <p class="footer-links"><a href="00-policy.html">블로그 원칙</a> · <a href="../rss.xml">RSS</a> · <a href="../sitemap.xml">사이트맵</a></p>
+      <p class="copyright">© 2026 소순근</p>
+    </div>
+  </footer>
+</body>
+</html>

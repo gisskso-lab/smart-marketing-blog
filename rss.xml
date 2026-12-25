@@ -7,8 +7,26 @@
     <description>소상공인·도소매 사장님의 재고관리, 검색 노출, 업무 자동화를 직접 만들어 보고 겪은 것을 그대로 적는 작업 일기. 스마트 스위트(랩3형제) — 스마트 오토랩·스마트 마케팅랩·스마트 비즈랩.</description>
     <language>ko</language>
     <copyright>© 2026 소순근</copyright>
-    <lastBuildDate>Fri, 25 Dec 2026 21:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 21:30:00 +0900</lastBuildDate>
     <generator>hand-written static HTML</generator>
+
+    <item>
+      <title>구글시트 재고관리 대시보드, 입출고만 적으면 되게 만드는 순서</title>
+      <link>https://gisskso-lab.github.io/smart-marketing-blog/posts/04-googlesheet-dashboard-guide.html</link>
+      <guid isPermaLink="true">https://gisskso-lab.github.io/smart-marketing-blog/posts/04-googlesheet-dashboard-guide.html</guid>
+      <pubDate>Fri, 25 Dec 2026 21:20:00 +0900</pubDate>
+      <category>05. 마케팅·업무 팁</category>
+      <description>품목마스터 → 입출고 로그 → 자동 집계 → 대시보드 네 칸. 구글시트 재고관리 대시보드를 SUMIFS·QUERY·IFERROR로 깨지지 않게 만드는 순서와 구글시트·엑셀 장단점 비교, 공유 권한 주의점을 정리했습니다.</description>
+    </item>
+
+    <item>
+      <title>재고관리 엑셀이 무너지는 세 지점 — 품목 30개, 마이너스 재고, 월말 마감</title>
+      <link>https://gisskso-lab.github.io/smart-marketing-blog/posts/03-inventory-breaking-points.html</link>
+      <guid isPermaLink="true">https://gisskso-lab.github.io/smart-marketing-blog/posts/03-inventory-breaking-points.html</guid>
+      <pubDate>Fri, 25 Dec 2026 21:10:00 +0900</pubDate>
+      <category>05. 마케팅·업무 팁</category>
+      <description>재고관리 엑셀이 어긋나기 시작하는 세 지점(품목 30개 초과, 마이너스 재고, 월말 실사·마감)을 짚고, 복붙해 바로 쓰는 재고 실사표 체크 항목 표와 사유 코드, 마감 때 자주 나오는 실수를 정리했습니다.</description>
+    </item>
 
     <item>
       <title>[공지] 이 블로그의 원칙 — 협찬·대가성 표시와 솔직한 기록 약속</title>

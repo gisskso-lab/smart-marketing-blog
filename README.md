@@ -17,7 +17,9 @@ smart-marketing-blog/
 ├── posts/
 │   ├── 00-policy.html                [공지] 이 블로그의 원칙
 │   ├── 01-smart-autolab-diary.html   재고관리 엑셀 템플릿을 처음 내놓기까지
-│   └── 02-smart-bizlab-diary.html    중소 도소매 ERP를 다시 만들고 있는 이유
+│   ├── 02-smart-bizlab-diary.html    중소 도소매 ERP를 다시 만들고 있는 이유
+│   ├── 03-inventory-breaking-points.html  재고관리 엑셀이 무너지는 세 지점
+│   └── 04-googlesheet-dashboard-guide.html 구글시트 재고관리 대시보드 만드는 순서
 ├── images/                           직접 만든 상품 화면 이미지
 ├── rss.xml                           RSS 2.0 피드
 ├── sitemap.xml                       사이트맵
