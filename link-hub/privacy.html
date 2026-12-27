@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0B3A2E">
+<title>개인정보 처리방침 | 스마트비즈 (스마트 마케팅랩)</title>
+<meta name="description" content="스마트비즈(스마트 마케팅랩 운영)가 무료 마케팅 미니 진단 신청서에서 받는 개인정보의 수집·이용, 국외 이전, 처리 위탁, 파기, 정보주체의 권리 안내입니다.">
+<style>
+  /* 스마트 오토랩 링크 허브와 같은 색·서체 — 단일 파일·외부 의존성 0 */
+  :root {
+    --green: #0B8A5F;
+    --green-dark: #065F46;
+    --green-deep: #0B3A2E;
+    --tint: #E6F5EF;
+    --tint-line: #CFE7DC;
+    --ink: #111827;
+    --body: #374151;
+    --muted: #6B7280;
+    --line: #E5E7EB;
+    --surface: #F8FAFC;
+    --white: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    background: linear-gradient(180deg, #EFF7F3 0, #F8FAFC 340px);
+    color: var(--ink);
+    font-family: Pretendard, system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  ul, ol { padding-left: 1.15em; }
+  li + li { margin-top: 4px; }
+  a { color: var(--green-dark); }
+  :focus-visible { outline: 2px solid var(--green-dark); outline-offset: 3px; border-radius: 10px; }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: max(14px, env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 22px 20px 22px;
+    color: #fff;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(11, 138, 95, .55) 0%, rgba(11, 138, 95, 0) 58%),
+      radial-gradient(90% 70% at 0% 100%, rgba(45, 212, 170, .18) 0%, rgba(45, 212, 170, 0) 60%),
+      linear-gradient(160deg, #082A21 0%, #0E4D3B 56%, #0B3A2E 100%);
+    box-shadow: 0 18px 34px -20px rgba(6, 95, 70, .6);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .055) 1px, transparent 1px);
+    background-size: 34px 34px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 78%);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 78%);
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .mark { width: 36px; height: 36px; flex: none; display: block; }
+  .brand-name { font-size: 15px; font-weight: 800; letter-spacing: .01em; line-height: 1.2; }
+  .brand-en { font-size: 10px; font-weight: 700; letter-spacing: .16em; color: rgba(255, 255, 255, .62); margin-top: 2px; }
+  .hero h1 {
+    margin-top: 18px;
+    font-size: clamp(25px, 7vw, 31px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.24;
+  }
+  .hero .lead {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #D9EEE6;
+    font-weight: 500;
+  }
+  .hero .date {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .14);
+    color: #EAF7F2;
+  }
+
+  .card {
+    margin-top: 16px;
+    padding: 18px 16px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .card h2 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+  .card h2 .num {
+    display: inline-block;
+    min-width: 24px;
+    margin-right: 6px;
+    color: var(--green);
+    font-weight: 800;
+  }
+  .card h3 {
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--green-dark);
+  }
+  .card p, .card ul, .card ol { margin-top: 8px; font-size: 14px; color: var(--body); }
+  .card li::marker { color: var(--green); }
+  .notice {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--tint);
+    color: var(--green-dark);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .ph {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 5px;
+    background: #FFF4D6;
+    border: 1px dashed #C79A2E;
+    color: #6B4A00;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .key { font-weight: 800; color: var(--ink); }
+  .tbl { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-top: 1px solid var(--line); }
+  .tbl tr:first-child th, .tbl tr:first-child td { border-top: 0; padding-top: 0; }
+  .tbl th { width: 30%; white-space: nowrap; color: var(--green-dark); font-weight: 800; }
+  .tbl td { color: var(--body); }
+
+  footer { margin-top: 30px; text-align: center; font-size: 12px; line-height: 1.7; color: var(--muted); }
+  footer .copy { font-weight: 800; color: var(--body); font-size: 12.5px; }
+  footer a { font-weight: 700; text-decoration: none; }
+
+  @media (min-width: 720px) {
+    .wrap { max-width: 660px; padding-top: 30px; }
+    .hero { padding: 30px 28px 28px; }
+    .card { padding: 22px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+        <rect width="512" height="512" rx="120" fill="#0B8A5F"/>
+        <g fill="none" stroke="#FFFFFF" stroke-width="32">
+          <rect x="128" y="128" width="96" height="96" rx="8"/>
+          <rect x="128" y="288" width="96" height="96" rx="8"/>
+          <rect x="288" y="288" width="96" height="96" rx="8"/>
+        </g>
+        <rect x="272" y="112" width="128" height="128" rx="24" fill="#FFFFFF"/>
+      </svg>
+      <div>
+        <p class="brand-name">스마트비즈</p>
+        <p class="brand-en">SMART MARKETING LAB</p>
+      </div>
+    </div>
+    <h1>개인정보 처리방침</h1>
+    <p class="lead">스마트비즈(스마트 마케팅랩 운영)가 「무료 마케팅 미니 진단」 신청서와 관련 안내에서 받는 개인정보를 어떻게 처리하는지 안내합니다.</p>
+    <p class="date">시행일 2026-12-27</p>
+  </header>
+
+  <section class="card">
+    <h2><span class="num">1</span>개인정보 수집·이용 안내</h2>
+    <p>스마트비즈(스마트 마케팅랩 운영)는 무료 마케팅 미니 진단 신청서를 받을 때 아래와 같이 개인정보를 수집·이용합니다.</p>
+    <table class="tbl">
+      <tbody>
+        <tr><th>신청받는 곳</th><td>스마트비즈(스마트 마케팅랩 운영)</td></tr>
+        <tr><th>목적</th><td>무료 마케팅 미니 진단 작성과 결과 1회 회신</td></tr>
+        <tr><th>항목</th><td>(필수) 상호, 업종, 고민, 이메일 / (선택) 채널 주소</td></tr>
+        <tr><th>보관 기간</th><td>결과를 회신한 날부터 30일. 회신하지 못한 신청은 접수한 날부터 60일. 기간이 지나면 지체 없이 삭제합니다.</td></tr>
+        <tr><th>동의 거부</th><td>동의하지 않을 수 있습니다. 필수 항목에 동의하지 않으면 진단을 신청할 수 없습니다. 선택 항목은 비워 두셔도 신청됩니다.</td></tr>
+        <tr><th>나이</th><td>만 14세 이상만 신청할 수 있습니다.</td></tr>
+        <tr><th>문의</th><td>스마트비즈 (담당 부서: 스마트 마케팅랩 운영팀) · <a href="mailto:gisskso@gmail.com">gisskso@gmail.com</a></td></tr>
+      </tbody>
+    </table>
+    <div class="notice">이 신청으로 광고를 보내지 않습니다. 수집한 개인정보를 광고 발송에 사용하지 않습니다.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>개인정보 국외 이전 안내</h2>
+    <p>신청서는 Google Forms로 접수되며, 신청서에 적은 내용은 아래와 같이 국외로 이전됩니다.</p>
+    <table class="tbl">
+      <tbody>
+        <tr><th>이전받는 곳</th><td>Google LLC (문의: 구글코리아 02-531-9000)</td></tr>
+        <tr><th>나라</th><td>미국과 그 밖에 Google 데이터 센터가 있는 나라 (<a href="https://datacenters.google/locations/" target="_blank" rel="noopener noreferrer">https://datacenters.google/locations/</a>)</td></tr>
+        <tr><th>때와 방법</th><td>「제출」을 누르는 즉시 인터넷으로 전송</td></tr>
+        <tr><th>항목</th><td>이 신청서에 적은 모든 내용</td></tr>
+        <tr><th>이용 목적</th><td>신청서 응답의 저장·관리</td></tr>
+        <tr><th>보관 기간</th><td>스마트비즈가 삭제할 때까지. 삭제한 뒤 Google 시스템에서 완전히 지워지기까지 보통 2개월, 백업은 최대 6개월 걸릴 수 있습니다.</td></tr>
+        <tr><th>거부 방법과 효과</th><td>동의 칸에 체크하지 않고 제출하지 않으면 이전되지 않습니다. 이 경우 이 신청서로는 진단을 신청할 수 없습니다.</td></tr>
+        <tr><th>이전의 근거</th><td>정보주체의 별도 동의 (개인정보 보호법 제28조의8 제1항 제1호). 신청서의 국외 이전 동의 항목에 체크하신 경우에만 이전됩니다.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>개인정보 처리 위탁</h2>
+    <p>스마트비즈(스마트 마케팅랩 운영)는 신청서 응답의 수집·저장·관리를 아래에 맡기고 있습니다.</p>
+    <table class="tbl">
+      <tbody>
+        <tr><th>위탁받는 곳</th><td>Google LLC</td></tr>
+        <tr><th>맡기는 일</th><td>Google Forms 신청서 응답의 저장·관리</td></tr>
+        <tr><th>문의</th><td>구글코리아 02-531-9000</td></tr>
+      </tbody>
+    </table>
+    <p>위탁받는 곳이 바뀌거나 맡기는 일이 달라지면 이 페이지에 바로 알립니다.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>개인정보의 파기 절차 및 방법</h2>
+    <ol>
+      <li><span class="key">파기 사유</span> — 보관 기간이 지난 때에 파기합니다. 보관 기간은 결과를 회신한 날부터 30일, 회신하지 못한 신청은 접수한 날부터 60일입니다.</li>
+      <li><span class="key">파기 절차</span> — 보관 기간이 지나면 지체 없이 Google Forms의 해당 응답과 응답을 받아 둔 문서(시트·파일)와 회신 메일에서 그 응답을 삭제합니다. 정보주체가 삭제를 요청하면 본인 확인 뒤 지체 없이 삭제합니다.</li>
+      <li><span class="key">파기 방법</span> — 전자적 파일 형태는 Google Forms와 저장 문서, 휴지통에서 삭제합니다. Google 시스템에 남은 사본은 아래 기간 안에 지워집니다. 종이로 출력해 보관하는 개인정보는 없습니다.</li>
+      <li><span class="key">Google 시스템 반영 기간</span> — 삭제한 뒤 Google 시스템에서 완전히 지워지기까지 보통 2개월, 백업은 최대 6개월 걸릴 수 있습니다.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>정보주체의 권리·의무 및 행사 방법</h2>
+    <p>정보주체는 스마트비즈(스마트 마케팅랩 운영)에게 언제든지 아래 권리를 행사할 수 있습니다.</p>
+    <ul>
+      <li>개인정보 <span class="key">열람</span></li>
+      <li>개인정보 <span class="key">정정</span></li>
+      <li>개인정보 <span class="key">삭제</span></li>
+      <li>개인정보 <span class="key">처리정지</span></li>
+      <li>개인정보 수집·이용 및 국외 이전 동의의 <span class="key">철회</span></li>
+    </ul>
+    <h3>요청 방법</h3>
+    <ul>
+      <li>아래 담당 부서 이메일(<a href="mailto:gisskso@gmail.com">gisskso@gmail.com</a>)로 요청해 주세요.</li>
+      <li>요청하신 분이 본인인지 확인한 뒤 지체 없이 처리하고, 처리 결과를 회신해 드립니다.</li>
+      <li>법정대리인이나 위임을 받은 사람도 같은 방법으로 요청할 수 있습니다.</li>
+      <li>동의를 철회하면 그때부터 개인정보를 수집·이용하지 않으며, 요청에 따라 수집한 개인정보를 지체 없이 삭제합니다. 다만 그전에 이미 회신한 진단 결과에는 영향을 주지 않습니다.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">6</span>안전성 확보 조치</h2>
+    <p>스마트비즈(스마트 마케팅랩 운영)는 개인정보를 안전하게 관리하기 위해 아래 조치를 하고 있습니다.</p>
+    <ul>
+      <li><span class="key">볼 수 있는 사람 제한</span> — 응답은 스마트비즈가 사용하는 Google 계정에서만 확인하며, 계정에 접근할 수 있는 사람을 스마트 마케팅랩 운영 담당자로 한정합니다.</li>
+      <li><span class="key">2단계 인증</span> — Google 계정 로그인에는 2단계 인증을 설정해 사용합니다.</li>
+      <li><span class="key">공유 제한</span> — 응답이 담긴 문서·시트는 외부에 공유하지 않으며, 누구나 볼 수 있는 공개 링크로 만들지 않습니다.</li>
+      <li><span class="key">보관 기간 관리</span> — 보관 기간이 지난 응답은 지체 없이 삭제합니다.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">7</span>개인정보 보호 담당 부서 및 연락처</h2>
+    <table class="tbl">
+      <tbody>
+        <tr><th>담당 부서</th><td>스마트비즈 (담당 부서: 스마트 마케팅랩 운영팀)</td></tr>
+        <tr><th>연락처</th><td><a href="mailto:gisskso@gmail.com">gisskso@gmail.com</a></td></tr>
+        <tr><th>처리방침 주소</th><td><a href="https://gisskso-lab.github.io/smart-marketing-blog/link-hub/privacy.html">https://gisskso-lab.github.io/smart-marketing-blog/link-hub/privacy.html</a></td></tr>
+      </tbody>
+    </table>
+    <p>개인정보 처리에 관한 문의, 불만, 권리 행사 요청은 위 연락처로 주시면 지체 없이 안내해 드립니다.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">8</span>처리방침의 변경</h2>
+    <p>이 개인정보 처리방침이 바뀌면 이 페이지에 바뀐 내용과 시행일을 올립니다. 이전 내용은 바뀌기 전까지 계속 적용됩니다.</p>
+    <p class="notice">시행일 2026-12-27</p>
+  </section>
+
+  <footer>
+    <p class="copy">© 스마트비즈 (스마트 마케팅랩 운영)</p>
+    <p><a href="./index.html">링크 허브로 돌아가기</a></p>
+  </footer>
+
+</main>
+</body>
+</html>
