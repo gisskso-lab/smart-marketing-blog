@@ -809,6 +809,54 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   margin: 26px 0 0;
 }
 
+/* ---------- 무료 도구 카드 (발주점 계산기) ---------- */
+
+.freedoc {
+  padding: 44px 0 0;
+}
+.freedoc-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius);
+  padding: 22px 24px 20px;
+}
+.freedoc-eyebrow {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--green-dark);
+}
+.freedoc-card h2 {
+  margin: 0;
+  font-size: clamp(19px, 2.4vw, 23px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--ink-strong);
+}
+.freedoc-card h2 a { text-decoration: none; }
+.freedoc-card h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.freedoc-desc {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.freedoc-btn {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--green);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.freedoc-btn:hover { background: var(--green-dark); }
+
 /* ---------- 반응형 ---------- */
 
 @media (max-width: 860px) {
@@ -838,6 +886,8 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .card-excerpt { font-size: 15px; }
 
   .suite { padding-top: 40px; }
+  .freedoc { padding-top: 28px; }
+  .freedoc-card { padding: 18px 18px 16px; }
 
   .post-header .wrap { height: 52px; }
   .brand-mini span.text { display: none; }

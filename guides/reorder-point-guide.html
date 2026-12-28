@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0B3A2E">
+<title>발주점 계산기 — 안전재고·권장 발주량 3초 계산 | 스마트 오토랩</title>
+<meta name="description" content="일평균 판매량·입고 리드타임·안전재고 일수만 넣으면 발주점(재고 발주 시점)과 권장 발주량을 바로 계산합니다. 로그인 없이 무료, 입력값은 서버로 전송되지 않습니다.">
+<link rel="canonical" href="https://gisskso-lab.github.io/smart-marketing-blog/guides/reorder-point-guide.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="스마트 오토랩">
+<meta property="og:title" content="발주점 계산기 — 안전재고·권장 발주량 3초 계산">
+<meta property="og:description" content="일평균 판매량·입고 리드타임·안전재고 일수만 넣으면 발주점과 권장 발주량을 바로 계산합니다. 로그인 없이 무료.">
+<meta property="og:url" content="https://gisskso-lab.github.io/smart-marketing-blog/guides/reorder-point-guide.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='120' fill='%230B8A5F'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='32'%3E%3Crect x='128' y='128' width='96' height='96' rx='8'/%3E%3Crect x='128' y='288' width='96' height='96' rx='8'/%3E%3Crect x='288' y='288' width='96' height='96' rx='8'/%3E%3C/g%3E%3Crect x='272' y='112' width='128' height='128' rx='24' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  /* 스마트 오토랩 — 발주점 계산기 랜딩 (단일 파일 · 외부 의존성 0) */
+  :root {
+    --green: #0B8A5F;
+    --green-dark: #065F46;
+    --green-deep: #0B3A2E;
+    --tint: #E6F5EF;
+    --tint-line: #CFE7DC;
+    --ink: #111827;
+    --body: #374151;
+    --muted: #6B7280;
+    --line: #E5E7EB;
+    --surface: #F8FAFC;
+    --white: #FFFFFF;
+    --ok-bg: #E7F6EF;
+    --ok-ink: #065F46;
+    --warn-bg: #FEF3C7;
+    --warn-ink: #92400E;
+    --danger-bg: #FEE2E2;
+    --danger-ink: #991B1B;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    background: linear-gradient(180deg, #EFF7F3 0, #F8FAFC 380px);
+    color: var(--ink);
+    font-family: Pretendard, system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--green-dark); outline-offset: 3px; border-radius: 10px; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+
+  /* ── 상단 바 ── */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px 12px; }
+  .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .brand svg { width: 32px; height: 32px; flex: none; display: block; }
+  .brand-name { font-size: 14px; font-weight: 800; letter-spacing: .01em; line-height: 1.2; color: var(--green-deep); }
+  .brand-en { font-size: 9.5px; font-weight: 700; letter-spacing: .15em; color: var(--muted); }
+  .top-link { font-size: 13px; font-weight: 700; color: var(--green-dark); text-decoration: none; white-space: nowrap; }
+  .top-link:hover { text-decoration: underline; }
+
+  /* ── 히어로 ── */
+  .hero {
+    position: relative; overflow: hidden; border-radius: 24px; padding: 24px 20px 22px; color: #fff;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(11, 138, 95, .55) 0%, rgba(11, 138, 95, 0) 58%),
+      radial-gradient(90% 70% at 0% 100%, rgba(45, 212, 170, .18) 0%, rgba(45, 212, 170, 0) 60%),
+      linear-gradient(160deg, #082A21 0%, #0E4D3B 56%, #0B3A2E 100%);
+    box-shadow: 0 18px 34px -20px rgba(6, 95, 70, .6);
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+    background-size: 34px 34px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 78%);
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 78%);
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .kicker { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.16); color: #EAF7F2; }
+  .hero h1 { margin-top: 12px; font-size: clamp(27px, 7.6vw, 36px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.22; text-wrap: balance; }
+  .hero h1 .thin { display: block; font-size: clamp(15px, 4.2vw, 18px); font-weight: 700; letter-spacing: -0.01em; color: #BDE9DA; margin-top: 6px; }
+  .hero .lead { margin-top: 12px; font-size: 14.5px; line-height: 1.6; color: #D9EEE6; font-weight: 500; max-width: 46ch; }
+  .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .chips li { font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.14); color: #EAF7F2; }
+
+  /* ── 계산기 카드 ── */
+  .calc { margin-top: -12px; position: relative; z-index: 2; padding: 18px 16px 16px; background: var(--white); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 18px 36px -26px rgba(15, 23, 42, .35); }
+  .calc h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .calc .hint { margin-top: 4px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; margin-top: 14px; }
+  .field { min-width: 0; }
+  .field.wide { grid-column: 1 / -1; }
+  .field label { display: block; font-size: 12.5px; font-weight: 800; color: var(--body); letter-spacing: -0.01em; margin-bottom: 5px; }
+  .field .sub { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 3px; }
+  .input-wrap { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; transition: border-color .12s ease, box-shadow .12s ease; }
+  .input-wrap:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(11, 138, 95, .14); }
+  .input-wrap input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; font-weight: 800; color: var(--ink); padding: 8px 0; text-align: right; }
+  .input-wrap input::-webkit-outer-spin-button, .input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .input-wrap input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  .input-wrap .unit { flex: none; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .calc-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .reset { appearance: none; border: 1.5px solid var(--tint-line); background: var(--tint); color: var(--green-dark); font: inherit; font-size: 12.5px; font-weight: 800; padding: 8px 12px; border-radius: 10px; cursor: pointer; min-height: 40px; }
+  .reset:hover { background: #D9EFE6; }
+  .privacy-line { font-size: 11px; color: var(--muted); line-height: 1.45; text-align: right; }
+
+  /* ── 결과 ── */
+  .results { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 11px 12px; border-radius: 12px; font-size: 13px; font-weight: 800; line-height: 1.45; }
+  .status .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: currentColor; }
+  .status.ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .status.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .status.danger { background: var(--danger-bg); color: var(--danger-ink); }
+  .status.idle { background: var(--surface); color: var(--muted); }
+  .status .msg { font-weight: 700; }
+
+  .result-main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .metric { min-width: 0; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .metric.highlight { background: var(--tint); border-color: var(--tint-line); }
+  .metric .label { display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); letter-spacing: 0; }
+  .metric .value { display: block; margin-top: 3px; font-size: clamp(22px, 6.6vw, 30px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--green-deep); }
+  .metric .value small { font-size: 13px; font-weight: 800; margin-left: 2px; color: var(--green-dark); }
+  .metric .note { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .stat { min-width: 0; padding: 9px 10px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+  .stat .label { display: block; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+  .stat .value { display: block; margin-top: 2px; font-size: 16px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+  .stat .value small { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 1px; }
+
+  /* 재고 게이지 */
+  .gauge-block { margin-top: 12px; }
+  .gauge-head { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .gauge { position: relative; height: 12px; margin-top: 6px; border-radius: 999px; background: #E5E7EB; overflow: visible; }
+  .gauge-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--green); transition: width .18s ease, background-color .18s ease; }
+  .gauge-fill.warn { background: #D97706; }
+  .gauge-fill.danger { background: #DC2626; }
+  .gauge-marker { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--green-deep); border-radius: 2px; left: 60%; }
+  .gauge-legend { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .gauge-legend .mid { color: var(--green-deep); }
+
+  .formula { margin-top: 12px; padding: 11px 12px; border-radius: 12px; background: #F8FAFC; border: 1px dashed var(--tint-line); font-size: 12px; color: var(--body); line-height: 1.65; }
+  .formula strong { color: var(--green-deep); }
+  .formula .line { display: block; }
+
+  /* ── 본문 섹션 ── */
+  .block { margin-top: 30px; }
+  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--green); }
+  .block h2 { margin-top: 3px; font-size: 22px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.3; text-wrap: balance; }
+  .block h3 { margin-top: 20px; font-size: 16.5px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.4; }
+  .block p { margin-top: 8px; font-size: 14.5px; color: var(--body); line-height: 1.7; }
+  .block .sub { margin-top: 5px; font-size: 13.5px; color: var(--muted); }
+  .eq { margin-top: 10px; padding: 14px; border-radius: 14px; background: var(--green-deep); color: #EAF7F2; font-size: 14px; font-weight: 800; text-align: center; line-height: 1.55; letter-spacing: -0.01em; }
+  .eq small { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; color: #A7D8C8; }
+  .cards { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+  .note-card { padding: 14px 15px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+  .note-card h3 { margin: 0; font-size: 15px; }
+  .note-card p { margin-top: 4px; font-size: 13px; color: var(--body); line-height: 1.6; }
+  .checklist { margin-top: 10px; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .checklist li { position: relative; padding: 11px 12px 11px 38px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--body); line-height: 1.55; }
+  .checklist li::before { content: "✓"; position: absolute; left: 12px; top: 11px; width: 18px; height: 18px; border-radius: 50%; background: var(--tint); color: var(--green-dark); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+
+  /* 예시 표 */
+  .example { margin-top: 10px; padding: 14px; border-radius: 14px; background: var(--tint); border: 1px solid var(--tint-line); }
+  .example dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 13px; }
+  .example dt { color: var(--body); font-weight: 600; }
+  .example dd { font-weight: 800; color: var(--green-deep); text-align: right; }
+  .example .total { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--tint-line); font-size: 13px; color: var(--body); line-height: 1.6; }
+
+  /* FAQ */
+  details.faq { margin-top: 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+  details.faq summary { list-style: none; cursor: pointer; padding: 14px 42px 14px 15px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); position: relative; line-height: 1.45; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: "+"; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); font-size: 20px; font-weight: 700; color: var(--green); line-height: 1; }
+  details.faq[open] summary::after { content: "−"; }
+  details.faq .answer { padding: 0 15px 15px; font-size: 13.5px; color: var(--body); line-height: 1.7; }
+
+  /* ── CTA ── */
+  .cta-block { margin-top: 32px; padding: 18px 16px 16px; border-radius: 20px; background: #F1F9F5; border: 1px dashed var(--tint-line); }
+  .cta-block h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.32; }
+  .cta-block .sub { margin-top: 5px; font-size: 13px; color: var(--body); line-height: 1.55; }
+  .product { margin-top: 12px; padding: 15px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+  .product.primary { border-color: rgba(11, 138, 95, .45); box-shadow: 0 14px 26px -22px rgba(11, 138, 95, .65); }
+  .product-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .tag { font-size: 11px; font-weight: 800; line-height: 1.2; color: var(--green-dark); background: var(--tint); border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
+  .tag.gray { color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
+  .product h3 { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.38; text-wrap: balance; }
+  .product .desc { margin-top: 5px; font-size: 13px; color: var(--body); line-height: 1.6; }
+  .product .fine { margin-top: 6px; font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; margin-top: 12px; padding: 8px 14px; border-radius: 12px; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; text-align: center; text-decoration: none; transition: transform .12s ease, background-color .12s ease; }
+  .btn:active { transform: scale(.985); }
+  .btn .arrow { font-weight: 700; transform: translateY(-1px); }
+  .btn-fill { background: var(--green); color: #fff; box-shadow: 0 10px 20px -12px rgba(11, 138, 95, .8); }
+  .btn-fill:hover { background: #0A7C55; }
+  .btn-line { border: 1.5px solid var(--green); color: var(--green-dark); background: #fff; }
+  .btn-line:hover { background: var(--tint); }
+  .disclosure { margin-top: 12px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+  /* 푸터 */
+  footer { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; line-height: 1.65; color: var(--muted); }
+  footer .copy { font-weight: 800; color: var(--body); font-size: 12.5px; }
+  footer a { color: var(--green-dark); font-weight: 700; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (min-width: 640px) {
+    .wrap { padding-top: 26px; }
+    .hero { padding: 30px 28px 28px; }
+    .calc { padding: 22px 22px 20px; }
+    .calc-grid { grid-template-columns: repeat(3, 1fr); }
+    .field.wide { grid-column: auto; }
+    .result-main { grid-template-columns: 1fr 1fr; }
+    .cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 420px) {
+    .stat-row { grid-template-columns: repeat(3, 1fr); }
+    .stat { padding: 8px 7px; }
+    .stat .value { font-size: 14.5px; }
+    .privacy-line { text-align: left; }
+    .calc-actions { align-items: flex-start; flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .gauge-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <nav class="topbar" aria-label="상단">
+    <a class="brand" href="../link-hub/" aria-label="스마트 오토랩 링크 허브">
+      <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+        <rect width="512" height="512" rx="120" fill="#0B8A5F"/>
+        <g fill="none" stroke="#FFFFFF" stroke-width="32">
+          <rect x="128" y="128" width="96" height="96" rx="8"/>
+          <rect x="128" y="288" width="96" height="96" rx="8"/>
+          <rect x="288" y="288" width="96" height="96" rx="8"/>
+        </g>
+        <rect x="272" y="112" width="128" height="128" rx="24" fill="#FFFFFF"/>
+      </svg>
+      <span>
+        <span class="brand-name">스마트 오토랩</span><br>
+        <span class="brand-en">SMART AUTOLAB</span>
+      </span>
+    </a>
+    <a class="top-link" href="../link-hub/">무료 미니앱 · 템플릿 모음 →</a>
+  </nav>
+
+  <header class="hero">
+    <span class="kicker">무료 계산기 · 로그인 없음 · 입력값 저장 안 함</span>
+    <h1>발주점 계산기<span class="thin">언제, 얼마나 발주할지 3초에 계산</span></h1>
+    <p class="lead">일평균 판매량·입고 리드타임·안전재고 일수를 넣으면 <strong>발주점(재고 발주 시점)</strong>과 <strong>권장 발주량</strong>을 바로 알려 드립니다.</p>
+    <ul class="chips" aria-label="이 계산기의 특징">
+      <li>설치 없음</li>
+      <li>회원가입 없음</li>
+      <li>서버 전송 없음</li>
+    </ul>
+  </header>
+
+  <!-- ── 계산기 ── -->
+  <section class="calc" aria-labelledby="calc-title">
+    <h2 id="calc-title">발주점·발주량 계산</h2>
+    <p class="hint">숫자를 바꾸면 결과가 바로 바뀝니다. 처음 값은 예시(일 8개 · 리드타임 5일 · 안전재고 7일)입니다.</p>
+
+    <div class="calc-grid">
+      <div class="field">
+        <label for="avg">일평균 판매량</label>
+        <div class="input-wrap">
+          <input id="avg" type="number" inputmode="decimal" min="0" step="0.1" value="8" aria-describedby="avg-sub">
+          <span class="unit">개/일</span>
+        </div>
+        <span class="sub" id="avg-sub">최근 4~8주 판매량 ÷ 일수</span>
+      </div>
+      <div class="field">
+        <label for="lead">입고 리드타임</label>
+        <div class="input-wrap">
+          <input id="lead" type="number" inputmode="decimal" min="0" step="1" value="5">
+          <span class="unit">일</span>
+        </div>
+        <span class="sub">발주한 날부터 입고된 날까지</span>
+      </div>
+      <div class="field">
+        <label for="safety">안전재고 일수</label>
+        <div class="input-wrap">
+          <input id="safety" type="number" inputmode="decimal" min="0" step="1" value="7">
+          <span class="unit">일</span>
+        </div>
+        <span class="sub">판매가 몰릴 때 버틸 여유 일수</span>
+      </div>
+      <div class="field">
+        <label for="stock">현재 재고</label>
+        <div class="input-wrap">
+          <input id="stock" type="number" inputmode="decimal" min="0" step="1" value="30">
+          <span class="unit">개</span>
+        </div>
+        <span class="sub">지금 창고에 있는 수량</span>
+      </div>
+      <div class="field">
+        <label for="multiple">발주 단위</label>
+        <div class="input-wrap">
+          <input id="multiple" type="number" inputmode="numeric" min="1" step="1" value="10">
+          <span class="unit">개</span>
+        </div>
+        <span class="sub">1박스·1롤 묶음 단위 (없으면 1)</span>
+      </div>
+      <div class="field" aria-hidden="true"></div>
+    </div>
+
+    <div class="calc-actions">
+      <button class="reset" type="button" id="resetBtn">예시 값으로 되돌리기</button>
+      <p class="privacy-line">입력한 숫자는 이 브라우저 안에서만 계산됩니다.<br>어디에도 저장·전송하지 않습니다.</p>
+    </div>
+
+    <div class="results" aria-live="off">
+      <div class="status idle" id="status" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="label" id="statusLabel">계산 준비됨</span>
+        <span class="msg" id="statusMsg"></span>
+      </div>
+
+      <div class="result-main">
+        <div class="metric highlight">
+          <span class="label">발주점 (재고가 이만큼 남으면 발주)</span>
+          <span class="value" id="ropValue">—</span>
+          <span class="note" id="ropNote">일평균 판매량을 입력하면 계산됩니다.</span>
+        </div>
+        <div class="metric">
+          <span class="label">권장 발주량</span>
+          <span class="value" id="orderValue">—</span>
+          <span class="note" id="orderNote">발주 단위에 맞춰 올림합니다.</span>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <span class="label">리드타임 소요량</span>
+          <span class="value" id="leadDemand">—</span>
+        </div>
+        <div class="stat">
+          <span class="label">안전재고</span>
+          <span class="value" id="safetyQty">—</span>
+        </div>
+        <div class="stat">
+          <span class="label">현재 재고로 버팀</span>
+          <span class="value" id="daysLeft">—</span>
+        </div>
+      </div>
+
+      <div class="gauge-block" aria-hidden="true">
+        <div class="gauge-head"><span>현재 재고 위치</span><span id="gaugeText">발주점까지 —</span></div>
+        <div class="gauge">
+          <div class="gauge-fill" id="gaugeFill"></div>
+          <div class="gauge-marker" id="gaugeMarker"></div>
+        </div>
+        <div class="gauge-legend"><span>0</span><span class="mid">세로선 = 발주점</span><span id="gaugeMax">—</span></div>
+      </div>
+
+      <div class="formula" id="formula">
+        <span class="line"><strong>발주점</strong> = (일평균 × 리드타임) + (일평균 × 안전재고 일수)</span>
+        <span class="line" id="formulaLine">= (8 × 5) + (8 × 7) = 96개</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 공식 설명 ── -->
+  <section class="block" id="formula-guide">
+    <p class="eyebrow">개념 정리</p>
+    <h2>발주점(재고 발주 시점)이란?</h2>
+    <p>발주점은 “재고가 이 수량까지 줄었을 때 발주하면, 입고되는 동안 팔릴 양과 비상 여유분을 남기고 딱 맞게 도착한다”는 기준 수량입니다. 재고가 0이 될 때까지 기다리면 입고 리드타임 동안 품절이 납니다.</p>
+
+    <div class="eq">
+      발주점 = (일평균 판매량 × 입고 리드타임) + (일평균 판매량 × 안전재고 일수)
+      <small>계산기에서는 수량을 올림 처리합니다</small>
+    </div>
+
+    <div class="cards">
+      <div class="note-card">
+        <h3>리드타임 소요량</h3>
+        <p>발주하고 물건이 도착할 때까지 팔릴 것으로 예상되는 수량입니다. 예: 하루 8개 × 5일 = 40개.</p>
+      </div>
+      <div class="note-card">
+        <h3>안전재고</h3>
+        <p>판매가 갑자기 몰리거나 입고가 늦어질 때를 대비한 여유분입니다. 예: 하루 8개 × 7일 = 56개.</p>
+      </div>
+      <div class="note-card">
+        <h3>권장 발주량</h3>
+        <p>발주점에 도달했을 때 “발주점 + 리드타임 소요량 − 현재 재고”만큼 발주해, 입고 직후에도 다음 리드타임을 버틸 재고를 남깁니다. 발주 단위(박스·롤)에 맞춰 올림합니다.</p>
+      </div>
+      <div class="note-card">
+        <h3>발주 단위</h3>
+        <p>거래처가 10개·20개처럼 묶음 단위로만 받는 경우의 최소 단위입니다. 결과를 그 단위에 맞춰 올려 발주합니다.</p>
+      </div>
+    </div>
+
+    <h3>예시로 따라가 보기</h3>
+    <div class="example">
+      <dl>
+        <dt>일평균 판매량</dt><dd>8개/일</dd>
+        <dt>입고 리드타임</dt><dd>5일 → 소요량 40개</dd>
+        <dt>안전재고 일수</dt><dd>7일 → 안전재고 56개</dd>
+        <dt>발주점</dt><dd>40 + 56 = 96개</dd>
+        <dt>현재 재고</dt><dd>30개 (발주점보다 적음)</dd>
+        <dt>권장 발주량 (발주 단위 10개)</dt><dd>96 + 40 − 30 = 106 → 110개</dd>
+      </dl>
+      <p class="total">이 예시에서 지금 발주하면 입고 직후 재고는 30 + 110 − 40 = 100개로, 안전재고 56개 위로 여유가 남습니다.</p>
+    </div>
+
+    <h3>실무 체크 5</h3>
+    <ul class="checklist">
+      <li><strong>리드타임은 실제 기록으로.</strong> “보통 3일”이라는 기억보다 최근 발주 3건의 발주일~입고일 평균이 정확합니다.</li>
+      <li><strong>안전재고 일수는 품목마다 다르게.</strong> 잘 안 팔리는 품목은 짧게, 시즌·행사·수입 품목은 길게 잡습니다.</li>
+      <li><strong>판매량은 최근 흐름으로.</strong> 성수기·비수기가 크면 성수기 기준으로 한 번 더 계산해 보세요.</li>
+      <li><strong>이미 발주해서 오고 있는 수량은 빼고 계산.</strong> 이 계산기는 “지금 창고에 있는 재고”만 봅니다.</li>
+      <li><strong>품목이 20개를 넘으면 엑셀로.</strong> 품목·입출고를 적는 것만으로 발주점이 자동으로 바뀌게 만들 수 있습니다.</li>
+    </ul>
+  </section>
+
+  <!-- ── FAQ ── -->
+  <section class="block" id="faq">
+    <p class="eyebrow">자주 묻는 질문</p>
+    <h2>발주점 계산, 이런 게 궁금합니다</h2>
+
+    <details class="faq">
+      <summary>발주점과 안전재고는 뭐가 다른가요?</summary>
+      <div class="answer">안전재고는 “판매가 몰리거나 입고가 늦어질 때를 대비한 여유분”이고, 발주점은 “발주를 누르는 시점의 재고 수량”입니다. 발주점 안에 리드타임 동안 팔릴 양과 안전재고가 함께 들어 있습니다.</div>
+    </details>
+    <details class="faq">
+      <summary>안전재고 일수는 몇 일로 잡아야 하나요?</summary>
+      <div class="answer">정답은 품목마다 다릅니다. 최근 1~2년 사이 가장 길었던 리드타임 지연과 판매 급증을 떠올려 “그 기간을 버틸 일수”로 잡아 보세요. 처음에는 리드타임의 1~2배(예: 리드타임 5일이면 5~10일)에서 시작해 1~2개월 실제 결품·과잉 재고를 보며 조정하는 방법이 무난합니다.</div>
+    </details>
+    <details class="faq">
+      <summary>입고 리드타임은 어떻게 재나요?</summary>
+      <div class="answer">발주한 날짜와 창고에 들어온 날짜를 최근 3~5건 적어 평균을 냅니다. 거래처가 “3일”이라고 해도 실제 입고는 더 걸리는 경우가 많으니 본인 기록을 쓰는 것이 안전합니다.</div>
+    </details>
+    <details class="faq">
+      <summary>판매량이 매일 다른데 괜찮나요?</summary>
+      <div class="answer">이 계산기는 일평균 판매량이 일정하다고 보고 단순하게 계산합니다. 판매가 들쭉날쭉한 품목은 안전재고 일수를 조금 넉넉히 잡거나, 계산기를 두 가지 기준(평소·성수기)으로 각각 돌려 큰 쪽을 참고하세요.</div>
+    </details>
+    <details class="faq">
+      <summary>품목이 많을 때는 어떻게 하나요?</summary>
+      <div class="answer">품목마다 위 계산을 손으로 반복하기 어렵다면 엑셀의 품목·입출고·안전재고 열을 연결해 재고가 줄어들 때 상태(정상·부족·품절)와 발주량이 자동으로 바뀌게 만들 수 있습니다. 아래 템플릿이 그 구조를 그대로 쓰고 있습니다.</div>
+    </details>
+    <details class="faq">
+      <summary>입력한 숫자가 저장되거나 전송되나요?</summary>
+      <div class="answer">아니요. 이 페이지는 서버 통신·로그인·쿠키·분석 도구를 쓰지 않으며, 계산은 브라우저 안에서만 이뤄집니다. 페이지를 닫으면 입력한 값은 남지 않습니다.</div>
+    </details>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="cta-block" id="templates" aria-labelledby="cta-title">
+    <p class="eyebrow">다음 단계</p>
+    <h2 id="cta-title">품목이 여러 개라면, 발주점이 자동으로 바뀌는 엑셀 세트</h2>
+    <p class="sub">품목 마스터·입출고·재고현황·발주점·매출까지 한 파일에 연결되어 있어, 입출고 한 줄만 적으면 재고와 발주 상태가 저절로 바뀝니다. 매크로 없이 수식만으로 동작합니다.</p>
+
+    <article class="product primary">
+      <div class="product-top">
+        <span class="tag">크몽 판매 중 · 엑셀 세트</span>
+        <span class="tag gray">매크로 없음</span>
+      </div>
+      <h3>소상공인 재고관리 발주 매출 엑셀 세트 (수식 자동화)</h3>
+      <p class="desc">품목·입출고만 적으면 재고현황·발주점·매출이 함께 바뀌는 엑셀 세트. 안전재고 아래로 내려간 품목과 발주 수량을 한 화면에서 봅니다.</p>
+      <p class="fine">구성과 가격은 크몽 상품 페이지에서 확인할 수 있습니다.</p>
+      <a class="btn btn-fill" href="https://kmong.com/gig/959696" target="_blank" rel="noopener noreferrer">크몽에서 재고·발주 세트 보기 <span class="arrow" aria-hidden="true">→</span></a>
+    </article>
+
+    <article class="product">
+      <div class="product-top">
+        <span class="tag">크몽 판매 중 · 구글시트</span>
+      </div>
+      <h3>구글시트 재고관리 매출 대시보드 세트 (자동)</h3>
+      <p class="desc">일일 입출고만 적으면 실시간 재고·발주 알림·주간 매출 요약이 함께 바뀝니다. 폰과 PC에서 같은 숫자를 봅니다.</p>
+      <a class="btn btn-line" href="https://kmong.com/gig/960289" target="_blank" rel="noopener noreferrer">크몽에서 구글시트 대시보드 보기 <span class="arrow" aria-hidden="true">→</span></a>
+    </article>
+
+    <article class="product">
+      <div class="product-top">
+        <span class="tag">무료 미니앱</span>
+        <span class="tag gray">엑셀 파일 업로드</span>
+      </div>
+      <h3>스마트한 자동발주기</h3>
+      <p class="desc">오토랩 엑셀(.xlsx)을 올리면 오늘 발주할 품목·예상 발주금액·자동발주 한 줄 수식까지 계산해요.</p>
+      <a class="btn btn-line" href="https://pickle.com/s/ygCMgaWN-OzXxeKKvkxBaw" target="_blank" rel="noopener noreferrer">무료로 발주 확인하기 <span class="arrow" aria-hidden="true">→</span></a>
+    </article>
+
+    <article class="product">
+      <div class="product-top">
+        <span class="tag gray">맞춤 제작</span>
+      </div>
+      <h3>내 품목·거래처에 맞춰 발주·재고 엑셀을 따로 만들고 싶다면</h3>
+      <p class="desc">기존 엑셀 파일의 함수·서식 정리부터 발주·재고·매출 연동 도구 맞춤 제작까지 크몽에서 요청할 수 있습니다.</p>
+      <a class="btn btn-line" href="https://kmong.com/gig/986507" target="_blank" rel="noopener noreferrer">크몽에서 맞춤 제작 보기 <span class="arrow" aria-hidden="true">→</span></a>
+    </article>
+
+    <p class="disclosure">※ 이 페이지의 일부 링크는 제가 크몽에서 판매하는 상품으로 연결됩니다. 무료 계산기에는 결제·회원가입이 없습니다. 계산 결과는 판매 변동·계절성·발주 중 수량을 반영하지 않은 참고용 추정치이며, 실제 발주 결정은 거래처 조건과 현장 상황을 함께 확인해 주세요.</p>
+  </section>
+
+  <footer>
+    <p class="copy">© 스마트 오토랩</p>
+    <p><a href="../link-hub/">무료 미니앱·템플릿 링크 허브</a> · <a href="../link-hub/privacy.html">개인정보 처리방침</a></p>
+  </footer>
+
+</main>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "발주점 계산기",
+      "url": "https://gisskso-lab.github.io/smart-marketing-blog/guides/reorder-point-guide.html",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any web browser",
+      "inLanguage": "ko",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "description": "일평균 판매량·입고 리드타임·안전재고 일수를 입력하면 발주점(재고 발주 시점)과 권장 발주량을 계산하는 무료 웹 계산기. 입력값은 서버로 전송되지 않습니다."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "발주점과 안전재고는 뭐가 다른가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "안전재고는 판매가 몰리거나 입고가 늦어질 때를 대비한 여유분이고, 발주점은 발주를 누르는 시점의 재고 수량입니다. 발주점 안에 리드타임 동안 팔릴 양과 안전재고가 함께 들어 있습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "안전재고 일수는 몇 일로 잡아야 하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "정답은 품목마다 다릅니다. 최근 1~2년 사이 가장 길었던 리드타임 지연과 판매 급증을 떠올려 그 기간을 버틸 일수로 잡아 보세요. 처음에는 리드타임의 1~2배에서 시작해 1~2개월 실제 결품·과잉 재고를 보며 조정하는 방법이 무난합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "입고 리드타임은 어떻게 재나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "발주한 날짜와 창고에 들어온 날짜를 최근 3~5건 적어 평균을 냅니다. 거래처가 3일이라고 해도 실제 입고는 더 걸리는 경우가 많으니 본인 기록을 쓰는 것이 안전합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "판매량이 매일 다른데 괜찮나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "이 계산기는 일평균 판매량이 일정하다고 보고 단순하게 계산합니다. 판매가 들쭉날쭉한 품목은 안전재고 일수를 넉넉히 잡거나, 평소와 성수기 두 기준으로 각각 계산해 큰 쪽을 참고하세요." }
+        },
+        {
+          "@type": "Question",
+          "name": "입력한 숫자가 저장되거나 전송되나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "아니요. 이 페이지는 서버 통신·로그인·쿠키·분석 도구를 쓰지 않으며 계산은 브라우저 안에서만 이뤄집니다. 페이지를 닫으면 입력한 값은 남지 않습니다." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var DEFAULTS = { avg: 8, lead: 5, safety: 7, stock: 30, multiple: 10 };
+  var ids = ["avg", "lead", "safety", "stock", "multiple"];
+  var el = {};
+  ids.forEach(function (id) { el[id] = document.getElementById(id); });
+
+  var out = {
+    status: document.getElementById("status"),
+    statusLabel: document.getElementById("statusLabel"),
+    statusMsg: document.getElementById("statusMsg"),
+    ropValue: document.getElementById("ropValue"),
+    ropNote: document.getElementById("ropNote"),
+    orderValue: document.getElementById("orderValue"),
+    orderNote: document.getElementById("orderNote"),
+    leadDemand: document.getElementById("leadDemand"),
+    safetyQty: document.getElementById("safetyQty"),
+    daysLeft: document.getElementById("daysLeft"),
+    gaugeFill: document.getElementById("gaugeFill"),
+    gaugeMarker: document.getElementById("gaugeMarker"),
+    gaugeText: document.getElementById("gaugeText"),
+    gaugeMax: document.getElementById("gaugeMax"),
+    formulaLine: document.getElementById("formulaLine")
+  };
+
+  var nf = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 });
+  var nfInt = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 0 });
+
+  function fmt(n) { return nf.format(n); }
+  function fmtInt(n) { return nfInt.format(Math.round(n)); }
+
+  function read(id, min) {
+    var raw = el[id].value;
+    if (raw === "" || raw === null) return null;
+    var v = Number(raw);
+    if (!isFinite(v)) return null;
+    return Math.max(min, v);
+  }
+
+  function setStatus(kind, label, msg) {
+    out.status.className = "status " + kind;
+    out.statusLabel.textContent = label;
+    out.statusMsg.textContent = msg || "";
+  }
+
+  function resetOutputs(message) {
+    out.ropValue.textContent = "—";
+    out.ropNote.textContent = message || "일평균 판매량을 입력하면 계산됩니다.";
+    out.orderValue.textContent = "—";
+    out.orderNote.textContent = "발주 단위에 맞춰 올림합니다.";
+    out.leadDemand.textContent = "—";
+    out.safetyQty.textContent = "—";
+    out.daysLeft.textContent = "—";
+    out.gaugeFill.style.width = "0%";
+    out.gaugeFill.className = "gauge-fill";
+    out.gaugeMarker.style.left = "0%";
+    out.gaugeText.textContent = "발주점까지 —";
+    out.gaugeMax.textContent = "—";
+    out.formulaLine.textContent = "값을 입력하면 계산 과정이 표시됩니다.";
+  }
+
+  function calc() {
+    var avg = read("avg", 0);
+    var lead = read("lead", 0);
+    var safetyDays = read("safety", 0);
+    var stock = read("stock", 0);
+    var multipleRaw = read("multiple", 1);
+
+    if (avg === null || avg <= 0) {
+      setStatus("idle", "일평균 판매량을 입력해 주세요", "하루 평균 몇 개가 팔리는지 넣으면 바로 계산됩니다.");
+      resetOutputs("일평균 판매량(1 이상)을 입력하면 계산됩니다.");
+      return;
+    }
+    if (lead === null) lead = 0;
+    if (safetyDays === null) safetyDays = 0;
+    if (stock === null) stock = 0;
+    var multiple = multipleRaw === null ? 1 : Math.max(1, Math.floor(multipleRaw));
+
+    var leadDemandRaw = avg * lead;
+    var safetyRaw = avg * safetyDays;
+    var ropRaw = leadDemandRaw + safetyRaw;
+    var rop = Math.ceil(ropRaw - 1e-9);
+    var leadDemand = Math.ceil(leadDemandRaw - 1e-9);
+    var safetyQty = Math.ceil(safetyRaw - 1e-9);
+
+    var needRaw = rop + leadDemandRaw - stock;
+    var orderQty = 0;
+    if (stock <= rop && needRaw > 0) {
+      orderQty = Math.ceil(needRaw / multiple - 1e-9) * multiple;
+    }
+
+    var daysLeft = stock / avg;
+    var gapToRop = stock - rop;
+
+    // 상태
+    var kind, label, msg;
+    if (stock <= 0) {
+      kind = "danger"; label = "품절 — 지금 발주가 필요합니다";
+      msg = "현재 재고가 0개입니다. 입고까지 " + fmt(lead) + "일 걸리니 긴급 발주를 검토하세요.";
+    } else if (stock < leadDemandRaw) {
+      kind = "danger"; label = "결품 위험 — 리드타임 안에 재고가 떨어집니다";
+      msg = "오늘 발주해도 입고까지 " + fmt(lead) + "일 걸립니다. 대체 거래처나 긴급 발주를 함께 검토하세요.";
+    } else if (stock <= rop) {
+      kind = "warn"; label = "발주 시점입니다";
+      msg = gapToRop === 0 ? "재고가 발주점과 같습니다. 지금 발주하세요." : "재고가 발주점보다 " + fmtInt(-gapToRop) + "개 적습니다.";
+    } else {
+      kind = "ok"; label = "아직 여유가 있습니다";
+      var daysToRop = gapToRop / avg;
+      msg = "약 " + fmt(daysToRop) + "일 뒤(약 " + fmtInt(gapToRop) + "개 더 팔리면) 발주 시점이 됩니다.";
+    }
+    setStatus(kind, label, msg);
+
+    out.ropValue.innerHTML = fmtInt(rop) + "<small>개</small>";
+    out.ropNote.textContent = "리드타임 소요량 " + fmtInt(leadDemand) + "개 + 안전재고 " + fmtInt(safetyQty) + "개";
+    out.leadDemand.innerHTML = fmtInt(leadDemand) + "<small>개</small>";
+    out.safetyQty.innerHTML = fmtInt(safetyQty) + "<small>개</small>";
+    out.daysLeft.innerHTML = fmt(daysLeft) + "<small>일</small>";
+
+    if (orderQty > 0) {
+      out.orderValue.innerHTML = fmtInt(orderQty) + "<small>개</small>";
+      var afterStock = stock + orderQty - leadDemandRaw;
+      out.orderNote.textContent = "발주 단위 " + fmtInt(multiple) + "개 기준 올림 · 입고 직후 예상 재고 " + fmtInt(Math.max(0, afterStock)) + "개";
+    } else {
+      out.orderValue.innerHTML = "0<small>개</small>";
+      if (stock > rop) {
+        out.orderNote.textContent = "지금은 발주하지 않아도 됩니다. 발주점(" + fmtInt(rop) + "개)까지 " + fmtInt(gapToRop) + "개 남았습니다.";
+      } else {
+        out.orderNote.textContent = "발주할 수량이 없습니다. 현재 재고가 이미 넉넉합니다.";
+      }
+    }
+
+    // 게이지
+    var maxVal = Math.max(rop * 1.6, stock * 1.1, multiple, 1);
+    var stockPct = Math.min(100, (stock / maxVal) * 100);
+    var ropPct = Math.min(100, (rop / maxVal) * 100);
+    out.gaugeFill.style.width = stockPct.toFixed(1) + "%";
+    out.gaugeFill.className = "gauge-fill" + (kind === "danger" ? " danger" : kind === "warn" ? " warn" : "");
+    out.gaugeMarker.style.left = ropPct.toFixed(1) + "%";
+    out.gaugeMax.textContent = fmtInt(maxVal) + "개";
+    out.gaugeText.textContent = gapToRop >= 0
+      ? "발주점까지 " + fmtInt(gapToRop) + "개 여유"
+      : "발주점보다 " + fmtInt(-gapToRop) + "개 적음";
+
+    out.formulaLine.textContent = "= (" + fmt(avg) + " × " + fmt(lead) + ") + (" + fmt(avg) + " × " + fmt(safetyDays) + ") = " + fmtInt(rop) + "개" +
+      (Math.abs(ropRaw - Math.round(ropRaw)) > 1e-9 ? " (올림 전 " + fmt(ropRaw) + "개)" : "");
+  }
+
+  function reset() {
+    ids.forEach(function (id) { el[id].value = DEFAULTS[id]; });
+    calc();
+  }
+
+  ids.forEach(function (id) {
+    el[id].addEventListener("input", calc);
+    el[id].addEventListener("change", calc);
+  });
+  document.getElementById("resetBtn").addEventListener("click", reset);
+
+  calc();
+})();
+</script>
+</body>
+</html>

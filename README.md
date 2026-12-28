@@ -20,6 +20,11 @@ smart-marketing-blog/
 │   ├── 02-smart-bizlab-diary.html    중소 도소매 ERP를 다시 만들고 있는 이유
 │   ├── 03-inventory-breaking-points.html  재고관리 엑셀이 무너지는 세 지점
 │   └── 04-googlesheet-dashboard-guide.html 구글시트 재고관리 대시보드 만드는 순서
+├── guides/
+│   └── reorder-point-guide.html      무료 발주점(안전재고·권장 발주량) 계산기 랜딩
+├── link-hub/
+│   ├── index.html                    무료 미니앱·템플릿 링크 허브
+│   └── privacy.html                  개인정보 처리방침
 ├── images/                           직접 만든 상품 화면 이미지
 ├── rss.xml                           RSS 2.0 피드
 ├── sitemap.xml                       사이트맵
