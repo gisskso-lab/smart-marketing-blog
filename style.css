@@ -547,7 +547,6 @@ a {
 }
 
 .post.theme-autolab { --accent: var(--green); --accent-dark: var(--green-dark); --accent-tint: var(--green-tint); }
-.post.theme-bizlab  { --accent: var(--blue);  --accent-dark: var(--blue-dark);  --accent-tint: var(--blue-tint); }
 .post.theme-marketing { --accent: var(--orange); --accent-dark: var(--orange-dark); --accent-tint: var(--orange-tint); }
 
 .post-head {

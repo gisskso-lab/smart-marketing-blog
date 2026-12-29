@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#0B3A2E">
-<title>발주점 계산기 — 안전재고·권장 발주량 3초 계산 | 스마트 오토랩</title>
+<title>발주점 계산기 — 안전재고·권장 발주량 바로 계산 | 스마트 오토랩</title>
 <meta name="description" content="일평균 판매량·입고 리드타임·안전재고 일수만 넣으면 발주점(재고 발주 시점)과 권장 발주량을 바로 계산합니다. 로그인 없이 무료, 입력값은 서버로 전송되지 않습니다.">
 <link rel="canonical" href="https://gisskso-lab.github.io/smart-marketing-blog/guides/reorder-point-guide.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="스마트 오토랩">
-<meta property="og:title" content="발주점 계산기 — 안전재고·권장 발주량 3초 계산">
+<meta property="og:title" content="발주점 계산기 — 안전재고·권장 발주량 바로 계산">
 <meta property="og:description" content="일평균 판매량·입고 리드타임·안전재고 일수만 넣으면 발주점과 권장 발주량을 바로 계산합니다. 로그인 없이 무료.">
 <meta property="og:url" content="https://gisskso-lab.github.io/smart-marketing-blog/guides/reorder-point-guide.html">
 <meta name="twitter:card" content="summary">
@@ -208,6 +208,14 @@
   footer a { color: var(--green-dark); font-weight: 700; text-decoration: none; }
   footer a:hover { text-decoration: underline; }
 
+  /* 관련 글 */
+  .related { margin-top: 24px; padding: 16px 16px 14px; border-radius: 16px; border: 1px solid var(--line); background: #fff; }
+  .related h2 { margin: 0 0 8px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+  .related ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .related li + li { margin-top: 6px; }
+  .related a { color: var(--green-dark); font-weight: 700; text-decoration: none; }
+  .related a:hover { text-decoration: underline; }
+
   @media (min-width: 640px) {
     .wrap { padding-top: 26px; }
     .hero { padding: 30px 28px 28px; }
@@ -253,7 +261,7 @@
 
   <header class="hero">
     <span class="kicker">무료 계산기 · 로그인 없음 · 입력값 저장 안 함</span>
-    <h1>발주점 계산기<span class="thin">언제, 얼마나 발주할지 3초에 계산</span></h1>
+    <h1>발주점 계산기<span class="thin">언제, 얼마나 발주할지 바로 계산</span></h1>
     <p class="lead">일평균 판매량·입고 리드타임·안전재고 일수를 넣으면 <strong>발주점(재고 발주 시점)</strong>과 <strong>권장 발주량</strong>을 바로 알려 드립니다.</p>
     <ul class="chips" aria-label="이 계산기의 특징">
       <li>설치 없음</li>
@@ -497,6 +505,15 @@
     </article>
 
     <p class="disclosure">※ 이 페이지의 일부 링크는 제가 크몽에서 판매하는 상품으로 연결됩니다. 무료 계산기에는 결제·회원가입이 없습니다. 계산 결과는 판매 변동·계절성·발주 중 수량을 반영하지 않은 참고용 추정치이며, 실제 발주 결정은 거래처 조건과 현장 상황을 함께 확인해 주세요.</p>
+  </section>
+
+  <!-- ── 관련 글 ── -->
+  <section class="related" aria-labelledby="related-title">
+    <h2 id="related-title">발주점 계산기와 함께 보면 좋은 글</h2>
+    <ul>
+      <li><a href="../posts/04-googlesheet-dashboard-guide.html">구글시트 재고관리 대시보드, 입출고만 적으면 되게 만드는 순서</a></li>
+      <li><a href="../posts/03-inventory-breaking-points.html">재고관리 엑셀이 무너지는 세 지점 — 품목 30개, 마이너스 재고, 월말 마감</a></li>
+    </ul>
   </section>
 
   <footer>
