@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>소순근의 스마트 마케팅랩 작업일기</title>
+    <title>스마트 오토랩 운영팀의 스마트 마케팅랩 작업일기</title>
     <link>https://gisskso-lab.github.io/smart-marketing-blog/</link>
     <atom:link href="https://gisskso-lab.github.io/smart-marketing-blog/rss.xml" rel="self" type="application/rss+xml"/>
     <description>소상공인·도소매 사장님의 재고관리, 검색 노출, 업무 자동화를 직접 만들어 보고 겪은 것을 그대로 적는 작업 일기. 스마트 스위트(랩3형제) — 스마트 오토랩·스마트 마케팅랩.</description>
     <language>ko</language>
-    <copyright>© 2026 소순근</copyright>
+    <copyright>© 2026 스마트 오토랩 운영팀</copyright>
     <lastBuildDate>Tue, 29 Dec 2026 18:30:00 +0900</lastBuildDate>
     <generator>hand-written static HTML</generator>
 

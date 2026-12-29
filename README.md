@@ -1,4 +1,4 @@
-# 소순근의 스마트 마케팅랩 작업일기
+# 스마트 오토랩 운영팀의 스마트 마케팅랩 작업일기
 
 **라이브**: https://gisskso-lab.github.io/smart-marketing-blog/
 

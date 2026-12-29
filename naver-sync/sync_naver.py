@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""naver-sync — companion script for 소순근의 스마트 마케팅랩 작업일기 (smart-marketing-blog).
+"""naver-sync — companion script for 스마트 오토랩 운영팀의 스마트 마케팅랩 작업일기 (smart-marketing-blog).
 
 집 PC의 이미 로그인된 Chrome 프로필(Playwright persistent context)을 재사용해
 `posts-queue/*.json` 의 글을 네이버 블로그 스마트에디터 ONE으로 옮겨
